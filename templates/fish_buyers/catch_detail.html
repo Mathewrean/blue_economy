@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="mb-8">
+            <a href="{% url 'fish_buyers:marketplace' %}" class="text-primary hover:text-secondary mb-4 inline-block">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Marketplace
+            </a>
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">{{ catch.fish_type }}</h1>
+            <p class="text-gray-600">Fresh catch available for purchase</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Catch Details -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6">Catch Details</h2>
+
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-600">Fish Type:</span>
+                        <span class="font-medium">{{ catch.fish_type }}</span>
+                    </div>
+
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-600">Weight:</span>
+                        <span class="font-medium">{{ catch.weight }} kg</span>
+                    </div>
+
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-600">Location:</span>
+                        <span class="font-medium">{{ catch.location }}</span>
+                    </div>
+
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-600">Catch Date:</span>
+                        <span class="font-medium">{{ catch.catch_date|date:"F d, Y" }}</span>
+                    </div>
+
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-600">Fisher:</span>
+                        <span class="font-medium">{{ catch.fisher.full_name|default:catch.fisher.username }}</span>
+                    </div>
+
+                    {% if catch.price %}
+                        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                            <span class="text-gray-600">Price:</span>
+                            <span class="font-bold text-lg text-primary">${{ catch.price }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if catch.notes %}
+                        <div class="py-2">
+                            <span class="text-gray-600 block mb-2">Notes:</span>
+                            <p class="text-gray-800 bg-gray-50 p-3 rounded-md">{{ catch.notes }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Purchase Options -->
+            <div class="space-y-6">
+                <!-- Direct Purchase -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Direct Purchase</h3>
+                    <p class="text-gray-600 mb-4">Buy this catch directly at the listed price.</p>
+
+                    <a href="{% url 'fish_buyers:purchase_catch' catch.id %}"
+                       class="w-full bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-md font-medium transition-colors duration-200 inline-block text-center">
+                        <i class="fas fa-shopping-cart mr-2"></i>Purchase Now
+                    </a>
+                </div>
+
+                <!-- Place Bid -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Place a Bid</h3>
+                    <p class="text-gray-600 mb-4">Make an offer for this catch.</p>
+
+                    <a href="{% url 'fish_buyers:bid_on_catch' catch.id %}"
+                       class="w-full bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-md font-medium transition-colors duration-200 inline-block text-center">
+                        <i class="fas fa-gavel mr-2"></i>Place Bid
+                    </a>
+                </div>
+
+                <!-- Existing Bids -->
+                {% if existing_bids %}
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Your Active Bids</h3>
+                        <div class="space-y-3">
+                            {% for bid in existing_bids %}
+                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-md">
+                                    <div>
+                                        <p class="font-medium">${{ bid.bid_amount }}</p>
+                                        <p class="text-sm text-gray-600">{{ bid.quantity }} kg</p>
+                                    </div>
+                                    <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-medium">
+                                        {{ bid.get_status_display }}
+                                    </span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

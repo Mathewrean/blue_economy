@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-2xl mx-auto">
+        <!-- Header -->
+        <div class="mb-8">
+            <a href="{% url 'fish_buyers:fish_requests' %}" class="text-primary hover:text-secondary mb-4 inline-block">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Fish Requests
+            </a>
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Create Fish Request</h1>
+            <p class="text-gray-600">Post a request for specific fish types to the community</p>
+        </div>
+
+        <!-- Form -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <form method="post">
+                {% csrf_token %}
+                <div class="space-y-4">
+                    <div>
+                        <label for="{{ form.fish_type.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                            Fish Type
+                        </label>
+                        {{ form.fish_type }}
+                        <p class="text-sm text-gray-500 mt-1">What type of fish are you looking for?</p>
+                    </div>
+
+                    <div>
+                        <label for="{{ form.quantity.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                            Quantity (kg)
+                        </label>
+                        {{ form.quantity }}
+                        <p class="text-sm text-gray-500 mt-1">How much do you need?</p>
+                    </div>
+
+                    <div>
+                        <label for="{{ form.max_price.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                            Maximum Price (per kg, optional)
+                        </label>
+                        {{ form.max_price }}
+                        <p class="text-sm text-gray-500 mt-1">Your budget per kilogram</p>
+                    </div>
+
+                    <div>
+                        <label for="{{ form.location.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                            Preferred Location (optional)
+                        </label>
+                        {{ form.location }}
+                        <p class="text-sm text-gray-500 mt-1">Where would you prefer the fish to be from?</p>
+                    </div>
+
+                    <div>
+                        <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                            Description (optional)
+                        </label>
+                        {{ form.description }}
+                        <p class="text-sm text-gray-500 mt-1">Any additional details about your request</p>
+                    </div>
+
+                    <div class="bg-blue-50 p-4 rounded-md">
+                        <p class="text-sm text-blue-800">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Your request will be visible to all fishermen in the community. They can contact you directly if they have what you're looking for.
+                        </p>
+                    </div>
+
+                    <div class="flex space-x-4">
+                        <button type="submit" class="flex-1 bg-primary hover:bg-secondary text-white px-6 py-3 rounded-md font-medium transition-colors duration-200">
+                            <i class="fas fa-plus mr-2"></i>Create Request
+                        </button>
+                        <a href="{% url 'fish_buyers:fish_requests' %}" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-md font-medium transition-colors duration-200 text-center">
+                            Cancel
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
