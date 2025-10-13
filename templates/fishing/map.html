@@ -1,0 +1,294 @@
+{% extends 'base.html' %}
+
+{% block title %}Fishing Map{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-blue-50 to-teal-50 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                <div class="mb-4 sm:mb-0">
+                    <h1 class="text-3xl font-bold text-gray-900 mb-2">🗺️ Fishing Locations Map</h1>
+                    <p class="text-gray-600">Explore fishing spots and community catches across Lake Victoria</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <a href="{% url 'fishing:catch_list' %}"
+                       class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Back to Catches
+                    </a>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'fishing:catch_create' %}"
+                       class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Log New Catch
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Map Container -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="p-6 border-b border-gray-200">
+                <h2 class="text-xl font-semibold text-gray-900">Interactive Fishing Map</h2>
+                <p class="text-sm text-gray-600 mt-1">Click on markers to view catch details and fishing locations</p>
+            </div>
+
+            <div class="relative">
+                <div id="map" class="w-full h-96 md:h-[600px]"></div>
+
+                <!-- Map Legend -->
+                <div class="absolute top-4 right-4 bg-white rounded-lg shadow-lg border border-gray-200 p-3 z-[1000]">
+                    <h4 class="text-sm font-semibold text-gray-900 mb-2">Legend</h4>
+                    <div class="space-y-2">
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 bg-blue-500 rounded-full mr-2"></div>
+                            <span class="text-xs text-gray-700">Recent Catch</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 bg-green-500 rounded-full mr-2"></div>
+                            <span class="text-xs text-gray-700">Sold Catch</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 bg-yellow-500 rounded-full mr-2"></div>
+                            <span class="text-xs text-gray-700">Unsold Catch</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 bg-purple-500 rounded-full mr-2"></div>
+                            <span class="text-xs text-gray-700">Donated Catch</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Card -->
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <dt class="text-sm font-medium text-gray-500 truncate">Total Locations</dt>
+                        <dd class="text-lg font-semibold text-gray-900">{{ catches_data|length }}</dd>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <dt class="text-sm font-medium text-gray-500 truncate">Active Fishermen</dt>
+                        <dd class="text-lg font-semibold text-gray-900">{{ catches_data|length|default:0 }}</dd>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-8 h-8 bg-teal-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <dt class="text-sm font-medium text-gray-500 truncate">Fish Species</dt>
+                        <dd class="text-lg font-semibold text-gray-900">12+</dd>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+     crossorigin=""></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize map centered on Lake Victoria, Kenya
+    const map = L.map('map').setView([-0.3031, 34.7523], 8);
+
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 18,
+    }).addTo(map);
+
+    // Function to get marker color based on catch status
+    function getMarkerColor(status) {
+        switch(status) {
+            case 'sold': return 'green';
+            case 'unsold': return 'yellow';
+            case 'donated': return 'purple';
+            default: return 'blue';
+        }
+    }
+
+    // Function to create custom marker icon
+    function createCustomIcon(color) {
+        return L.divIcon({
+            className: 'custom-marker',
+            html: `<div style="background-color: ${color}; width: 20px; height: 20px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2);"></div>`,
+            iconSize: [20, 20],
+            iconAnchor: [10, 10],
+        });
+    }
+
+    // Add markers for each catch
+    const catchesData = {{ catches_data|safe }};
+
+    catchesData.forEach(function(catchData) {
+        // For demo purposes, we'll use approximate coordinates for Lake Victoria locations
+        // In a real implementation, you'd use geocoding to convert location strings to coordinates
+        const coordinates = getCoordinatesForLocation(catchData.location);
+
+        if (coordinates) {
+            const markerColor = getMarkerColor(catchData.status);
+            const marker = L.marker(coordinates, {
+                icon: createCustomIcon(markerColor)
+            }).addTo(map);
+
+            // Create popup content
+            const popupContent = `
+                <div class="p-3 max-w-xs">
+                    <h3 class="font-bold text-lg text-gray-900 mb-2">${catchData.fish_type}</h3>
+                    <div class="space-y-1 text-sm text-gray-600">
+                        <p><strong>Fisher:</strong> ${catchData.fisher}</p>
+                        <p><strong>Weight:</strong> ${catchData.weight} kg</p>
+                        <p><strong>Location:</strong> ${catchData.location}</p>
+                        <p><strong>Date:</strong> ${catchData.catch_date}</p>
+                        <p><strong>Status:</strong> <span class="capitalize">${catchData.status}</span></p>
+                        ${catchData.price ? `<p><strong>Price:</strong> $${catchData.price}</p>` : ''}
+                    </div>
+                    <a href="/catches/${catchData.id}/
+                       class="inline-block mt-3 px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors">
+                        View Details
+                    </a>
+                </div>
+            `;
+
+            marker.bindPopup(popupContent);
+        }
+    });
+
+    // Function to get approximate coordinates for Lake Victoria locations
+    // This is a simplified implementation - in production, use proper geocoding
+    function getCoordinatesForLocation(location) {
+        const locationLower = location.toLowerCase();
+
+        // Lake Victoria coordinates mapping (approximate)
+        const locationMap = {
+            'kisumu': [-0.0917, 34.7678],
+            'homabay': [-0.5273, 34.4571],
+            'migori': [-1.0634, 34.4731],
+            'siaya': [0.0618, 34.2881],
+            'busia': [0.4608, 34.1115],
+            'kakamega': [0.2827, 34.7519],
+            'vihiga': [0.0782, 34.7281],
+            'bungoma': [0.5635, 34.5606],
+            'lake victoria': [-0.3031, 34.7523],
+            'victoria': [-0.3031, 34.7523],
+            'nandi hills': [0.1036, 35.3088],
+            'kisii': [-0.6773, 34.7796],
+            'nyamira': [-0.5635, 34.9358],
+            'narok': [-1.0783, 35.8601],
+            'nakuru': [-0.3031, 36.0800],
+            'nairobi': [-1.2864, 36.8172],
+            'mombasa': [-4.0435, 39.6682],
+            'off coast': [-4.0435, 39.6682],
+            'pacific ocean': [0, -140], // Default for ocean locations
+            'indian ocean': [-20, 60], // Default for ocean locations
+        };
+
+        // Try to find a matching location
+        for (const [key, coords] of Object.entries(locationMap)) {
+            if (locationLower.includes(key)) {
+                // Add some random variation to avoid overlapping markers
+                const variation = 0.01;
+                return [
+                    coords[0] + (Math.random() - 0.5) * variation,
+                    coords[1] + (Math.random() - 0.5) * variation
+                ];
+            }
+        }
+
+        // Default to center of Lake Victoria with variation
+        const variation = 0.05;
+        return [
+            -0.3031 + (Math.random() - 0.5) * variation,
+            34.7523 + (Math.random() - 0.5) * variation
+        ];
+    }
+
+    // Add a marker cluster group for better performance with many markers
+    // Note: This would require the leaflet.markercluster plugin in production
+    // For now, we'll keep it simple
+
+    // Fit map to show all markers
+    if (catchesData.length > 0) {
+        const group = new L.featureGroup();
+        catchesData.forEach(function(catchData) {
+            const coordinates = getCoordinatesForLocation(catchData.location);
+            if (coordinates) {
+                L.marker(coordinates).addTo(group);
+            }
+        });
+        map.fitBounds(group.getBounds().pad(0.1));
+    }
+});
+</script>
+
+<style>
+/* Custom marker styles */
+.custom-marker {
+    background: transparent !important;
+    border: none !important;
+}
+
+/* Leaflet popup styling */
+.leaflet-popup-content-wrapper {
+    border-radius: 8px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.leaflet-popup-content {
+    margin: 0;
+}
+
+/* Responsive map height */
+@media (max-width: 768px) {
+    #map {
+        height: 400px !important;
+    }
+}
+</style>
+{% endblock %}

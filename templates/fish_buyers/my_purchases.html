@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">My Purchases</h1>
+            <p class="text-gray-600">Track your fish purchases and transactions</p>
+        </div>
+
+        <!-- Purchases List -->
+        {% if page_obj %}
+            <div class="space-y-6 mb-8">
+                {% for purchase in page_obj %}
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex-1">
+                                    <div class="flex items-center mb-2">
+                                        <h3 class="text-xl font-semibold text-gray-800 mr-3">{{ purchase.catch.fish_type }}</h3>
+                                        <span class="px-2 py-1 rounded-full text-xs font-medium
+                                            {% if purchase.status == 'completed' %}bg-green-100 text-green-800{% elif purchase.status == 'pending' %}bg-yellow-100 text-yellow-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                            {{ purchase.get_status_display }}
+                                        </span>
+                                    </div>
+                                    <p class="text-gray-600 mb-2">{{ purchase.quantity }}kg • ${{ purchase.total_price|floatformat:2 }}</p>
+                                    <p class="text-sm text-gray-500">
+                                        <i class="fas fa-user mr-1"></i>Fisher: {{ purchase.catch.fisher.full_name|default:purchase.catch.fisher.username }} •
+                                        <i class="fas fa-calendar mr-1"></i>{{ purchase.created_at|date:"M d, Y" }}
+                                    </p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-lg font-bold text-primary">${{ purchase.total_price|floatformat:2 }}</p>
+                                    <p class="text-sm text-gray-500">${{ purchase.unit_price|floatformat:2 }}/kg</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between">
+                                <div class="text-sm text-gray-600">
+                                    <i class="fas fa-map-marker-alt mr-1"></i>{{ purchase.catch.location }}
+                                </div>
+                                <div class="flex space-x-2">
+                                    <a href="{% url 'fish_buyers:purchase_detail' purchase.id %}"
+                                       class="bg-primary hover:bg-secondary text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200">
+                                        View Details
+                                    </a>
+                                    <a href="mailto:{{ purchase.catch.fisher.email }}?subject=Purchase #{{ purchase.id }}"
+                                       class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200">
+                                        <i class="fas fa-envelope"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+                <div class="flex justify-center">
+                    <nav class="flex items-center space-x-1">
+                        {% if page_obj.has_previous %}
+                            <a href="?page={{ page_obj.previous_page_number }}"
+                               class="px-3 py-2 rounded-md bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors duration-200">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <span class="px-3 py-2 rounded-md bg-primary text-white font-medium">{{ num }}</span>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <a href="?page={{ num }}"
+                                   class="px-3 py-2 rounded-md bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors duration-200">
+                                    {{ num }}
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <a href="?page={{ page_obj.next_page_number }}"
+                               class="px-3 py-2 rounded-md bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors duration-200">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        {% endif %}
+                    </nav>
+                </div>
+            {% endif %}
+        {% else %}
+            <!-- Empty State -->
+            <div class="text-center py-12">
+                <i class="fas fa-shopping-cart text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-600 mb-2">No purchases yet</h3>
+                <p class="text-gray-500 mb-4">You haven't made any purchases yet. Start browsing the marketplace!</p>
+                <a href="{% url 'fish_buyers:marketplace' %}"
+                   class="bg-primary hover:bg-secondary text-white px-6 py-3 rounded-md font-medium transition-colors duration-200 inline-block">
+                    <i class="fas fa-store mr-2"></i>Browse Marketplace
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -103,3 +103,27 @@ def my_catches(request):
     
     context = {'page_obj': page_obj}
     return render(request, 'fishing/my_catches.html', context)
+
+
+def map_view(request):
+    """Display interactive map of fishing locations"""
+    catches = Catch.objects.select_related('fisher').exclude(location__isnull=True).exclude(location='').order_by('-catch_date')
+    
+    # Prepare catch data for map markers
+    catches_data = []
+    for catch in catches:
+        catches_data.append({
+            'id': catch.id,
+            'fish_type': catch.fish_type,
+            'weight': float(catch.weight),
+            'location': catch.location,
+            'catch_date': catch.catch_date.strftime('%Y-%m-%d'),
+            'fisher': catch.fisher.username,
+            'status': catch.status,
+            'price': float(catch.price) if catch.price else None,
+        })
+    
+    context = {
+        'catches_data': catches_data,
+    }
+    return render(request, 'fishing/map.html', context)

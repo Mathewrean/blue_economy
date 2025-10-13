@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="mb-8">
+            <a href="{% url 'fish_buyers:my_purchases' %}" class="text-primary hover:text-secondary mb-4 inline-block">
+                <i class="fas fa-arrow-left mr-2"></i>Back to My Purchases
+            </a>
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Purchase #{{ purchase.id }}</h1>
+            <p class="text-gray-600">Purchase details and status</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Purchase Details -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold text-gray-800 mb-6">Purchase Information</h2>
+
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-600">Purchase ID:</span>
+                        <span class="font-medium">#{{ purchase.id }}</span>
+                    </div>
+
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-600">Status:</span>
+                        <span class="px-2 py-1 rounded-full text-xs font-medium
+                            {% if purchase.status == 'completed' %}bg-green-100 text-green-800{% elif purchase.status == 'pending' %}bg-yellow-100 text-yellow-800{% else %}bg-red-100 text-red-800{% endif %}">
+                            {{ purchase.get_status_display }}
+                        </span>
+                    </div>
+
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-600">Purchase Date:</span>
+                        <span class="font-medium">{{ purchase.created_at|date:"F d, Y \a\t g:i A" }}</span>
+                    </div>
+
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-600">Quantity:</span>
+                        <span class="font-medium">{{ purchase.quantity }} kg</span>
+                    </div>
+
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-600">Unit Price:</span>
+                        <span class="font-medium">${{ purchase.unit_price|floatformat:2 }} per kg</span>
+                    </div>
+
+                    <div class="flex justify-between items-center py-2">
+                        <span class="text-gray-600">Total Price:</span>
+                        <span class="font-bold text-lg text-primary">${{ purchase.total_price|floatformat:2 }}</span>
+                    </div>
+
+                    {% if purchase.notes %}
+                        <div class="py-2">
+                            <span class="text-gray-600 block mb-2">Notes:</span>
+                            <p class="text-gray-800 bg-gray-50 p-3 rounded-md">{{ purchase.notes }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Catch Details -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold text-gray-800 mb-6">Catch Details</h2>
+
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-600">Fish Type:</span>
+                        <span class="font-medium">{{ purchase.catch.fish_type }}</span>
+                    </div>
+
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-600">Weight:</span>
+                        <span class="font-medium">{{ purchase.catch.weight }} kg</span>
+                    </div>
+
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-600">Location:</span>
+                        <span class="font-medium">{{ purchase.catch.location }}</span>
+                    </div>
+
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-600">Catch Date:</span>
+                        <span class="font-medium">{{ purchase.catch.catch_date|date:"F d, Y" }}</span>
+                    </div>
+
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-600">Fisher:</span>
+                        <span class="font-medium">{{ purchase.catch.fisher.full_name|default:purchase.catch.fisher.username }}</span>
+                    </div>
+
+                    {% if purchase.catch.notes %}
+                        <div class="py-2">
+                            <span class="text-gray-600 block mb-2">Catch Notes:</span>
+                            <p class="text-gray-800 bg-gray-50 p-3 rounded-md">{{ purchase.catch.notes }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Contact Fisher -->
+                <div class="mt-6 pt-6 border-t border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Contact Fisher</h3>
+                    <a href="mailto:{{ purchase.catch.fisher.email }}?subject=Purchase #{{ purchase.id }} - {{ purchase.catch.fish_type }}"
+                       class="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md font-medium transition-colors duration-200 inline-block text-center">
+                        <i class="fas fa-envelope mr-2"></i>Send Message
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="mt-8 bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Actions</h2>
+            <div class="flex flex-wrap gap-4">
+                <a href="{% url 'fish_buyers:my_purchases' %}"
+                   class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-md font-medium transition-colors duration-200">
+                    <i class="fas fa-list mr-2"></i>View All Purchases
+                </a>
+                <a href="{% url 'fish_buyers:marketplace' %}"
+                   class="bg-primary hover:bg-secondary text-white px-6 py-2 rounded-md font-medium transition-colors duration-200">
+                    <i class="fas fa-store mr-2"></i>Browse Marketplace
+                </a>
+                {% if purchase.status == 'pending' %}
+                    <button class="bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded-md font-medium transition-colors duration-200"
+                            onclick="if(confirm('Are you sure you want to cancel this purchase?')) { window.location.href = '#' }">
+                        <i class="fas fa-times mr-2"></i>Cancel Purchase
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
