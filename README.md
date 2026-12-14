@@ -71,6 +71,18 @@ python manage.py makemigrations
 python manage.py migrate
 ```
 
+### Optional local sample data
+
+Only on a disposable local SQLite database with `DEBUG=True`, run:
+
+```bash
+python manage.py setup_sample_data --confirm-dev
+```
+
+Sample accounts have disabled passwords and no administrator privileges. The deployment build
+does not seed sample data or create an administrator. If you need an administrator, use Django's
+`createsuperuser` command deliberately in the intended environment.
+
 ## 🎯 Features (Planned)
 
 - [ ] User registration and profiles

@@ -1,4 +1,5 @@
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 from datetime import datetime, timedelta
@@ -14,6 +15,11 @@ class Command(BaseCommand):
     help = 'Setup sample data for the Sustainable Fishing platform'
 
     def add_arguments(self, parser):
+        parser.add_argument(
+            '--confirm-dev',
+            action='store_true',
+            help='Confirm you are seeding a disposable local SQLite database',
+        )
         parser.add_argument(
             '--users',
             type=int,
@@ -40,20 +46,13 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        if (
+            not options['confirm_dev']
+            or not settings.DEBUG
+            or settings.DATABASES['default']['ENGINE'] != 'django.db.backends.sqlite3'
+        ):
+            raise CommandError('Sample data requires --confirm-dev, DEBUG=True and local SQLite.')
         with transaction.atomic():
-            # Create superuser if it doesn't exist
-            if not User.objects.filter(username='admin').exists():
-                admin_user = User.objects.create_superuser(
-                    username='admin',
-                    email='admin@sustainablefishing.com',
-                    password='admin123',
-                    full_name='System Administrator',
-                    role='admin'
-                )
-                self.stdout.write(self.style.SUCCESS(f'Created superuser: admin'))
-            else:
-                admin_user = User.objects.get(username='admin')
-
             # Create sample users
             self.create_users(options['users'])
             
@@ -99,7 +98,7 @@ class Command(BaseCommand):
                 user = User.objects.create_user(
                     username=username,
                     email=f'{username}@example.com',
-                    password='password123',
+                    password=None,
                     full_name=name,
                     role='fisherman',
                     location=random.choice(locations),
@@ -116,7 +115,7 @@ class Command(BaseCommand):
                 user = User.objects.create_user(
                     username=username,
                     email=f'{username}@example.com',
-                    password='password123',
+                    password=None,
                     full_name=name,
                     role='educator',
                     location=random.choice(locations),
